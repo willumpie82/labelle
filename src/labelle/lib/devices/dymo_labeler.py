@@ -324,12 +324,18 @@ class DymoLabeler:
         """Construct the right DymoLabeler subclass for a detected device.
 
         Falls back to the generic DymoLabeler when no subclass declares this
-        device's product ID in PRODUCT_IDS.
+        device's product ID in PRODUCT_IDS. Assigns `device` through the
+        `device` property setter rather than the constructor, so its
+        setup()/error-handling still runs here same as any other assignment.
         """
+        selected_cls = cls
         for subclass in cls.__subclasses__():
             if device.id_product in subclass.PRODUCT_IDS:
-                return subclass(tape_size_mm=tape_size_mm, device=device)
-        return cls(tape_size_mm=tape_size_mm, device=device)
+                selected_cls = subclass
+                break
+        instance = selected_cls(tape_size_mm=tape_size_mm)
+        instance.device = device
+        return instance
 
     @property
     def height_px(self):

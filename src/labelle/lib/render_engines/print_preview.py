@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import math
+
 from darkdetect import isDark
 from PIL import Image, ImageColor, ImageDraw, ImageOps
 
@@ -8,6 +10,18 @@ from labelle.lib.render_engines.margins import MarginsRenderEngine
 from labelle.lib.render_engines.render_context import RenderContext
 from labelle.lib.render_engines.render_engine import RenderEngine
 from labelle.lib.utils import px_to_mm
+
+
+def _px_to_mm_vertical(px: float, context: RenderContext) -> float:
+    """Like px_to_mm, but scaled for the tape's cross-axis (height) resolution.
+
+    Used when a model declares one that differs from the shared
+    (along-tape/width) PIXELS_PER_MM constant -- see RenderContext.
+    """
+    if not context.vertical_px_per_mm:
+        return px_to_mm(px)
+    mm = px / context.vertical_px_per_mm
+    return math.ceil(mm * 10) / 10
 
 
 class PrintPreviewRenderEngine(RenderEngine):
@@ -180,14 +194,16 @@ class PrintPreviewRenderEngine(RenderEngine):
             # payload height
             {
                 "xy": (preview_width_mark_x, self.DY + label_height / 2 - self.DY),
-                "text": f"{px_to_mm(label_height - y_margin * 2)} mm",
+                "text": (
+                    f"{_px_to_mm_vertical(label_height - y_margin * 2, context)} mm"
+                ),
                 "anchor": "mm",
                 "align": "center",
             },
             # label height
             {
                 "xy": (label_width_mark_x, self.DY + label_height / 2 + self.DY),
-                "text": f"{px_to_mm(label_height)} mm",
+                "text": f"{_px_to_mm_vertical(label_height, context)} mm",
                 "anchor": "mm",
                 "align": "center",
             },

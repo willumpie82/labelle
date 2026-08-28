@@ -44,8 +44,8 @@ SUPPORTED_PRODUCTS = {
     0x1004: f"LabelManager 420P (mode switch) {UNCONFIRMED_MESSAGE}",
     0x1005: "LabelManager 280 (no mode switch)",
     0x1006: "LabelManager 280 (no mode switch)",
-    0x1007: f"LabelManager Wireless PnP (no mode switch) {UNCONFIRMED_MESSAGE}",
-    0x1008: f"LabelManager Wireless PnP (mode switch) {UNCONFIRMED_MESSAGE}",
+    0x1007: "LabelManager Wireless PnP (no mode switch)",
+    0x1008: "LabelManager Wireless PnP (mode switch)",
     0x1009: f"MobileLabeler {UNCONFIRMED_MESSAGE}",
 }
 DEV_VENDOR = 0x0922

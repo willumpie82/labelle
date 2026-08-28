@@ -587,7 +587,11 @@ def default(
     else:
         device = None
 
-    dymo_labeler = DymoLabeler(tape_size_mm=tape_size_mm, device=device)
+    dymo_labeler = (
+        DymoLabeler.for_device(device, tape_size_mm=tape_size_mm)
+        if device is not None
+        else DymoLabeler(tape_size_mm=tape_size_mm)
+    )
     if not render_engines:
         raise typer.BadParameter("No elements to print")
     render_engine = HorizontallyCombinedRenderEngine(render_engines)

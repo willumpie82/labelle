@@ -136,7 +136,26 @@ class LabelleWindow(QWidget):
             crash_msg_box(self, "Printing Failed!", err)
 
     def _on_device_selected(self) -> None:
-        self._dymo_labeler.device = self._device_selector.selected_device
+        device = self._device_selector.selected_device
+        tape_size_mm = self._dymo_labeler.tape_size_mm
+        try:
+            self._dymo_labeler = (
+                DymoLabeler.for_device(device, tape_size_mm=tape_size_mm)
+                if device is not None
+                else DymoLabeler(tape_size_mm=tape_size_mm)
+            )
+        except ValueError:
+            # tape_size_mm isn't valid for this device's own supported sizes
+            # (e.g. switching from a device supporting 24mm to one that
+            # doesn't) -- fall back to the new class's default instead.
+            self._dymo_labeler = (
+                DymoLabeler.for_device(device) if device is not None else DymoLabeler()
+            )
+        self._settings_toolbar.update_labeler_context(
+            supported_tape_sizes=self._dymo_labeler.SUPPORTED_TAPE_SIZES_MM,
+            installed_tape_size=self._dymo_labeler.tape_size_mm,
+            minimum_horizontal_margin_mm=self._dymo_labeler.minimum_horizontal_margin_mm,
+        )
         self._settings_toolbar.on_settings_changed()
 
 
